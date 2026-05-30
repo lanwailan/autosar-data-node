@@ -1,0 +1,6 @@
+dist
+node_modules
+native/**/target
+*.node
+*.vsix
+.DS_Store

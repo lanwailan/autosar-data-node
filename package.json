@@ -1,0 +1,59 @@
+{
+  "name": "autosar-arxml-explorer",
+  "displayName": "AUTOSAR ARXML Explorer",
+  "description": "Semantic AUTOSAR ARXML explorer with custom editor, indexing, and relationship navigation.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCustomEditor:autosarArxml.editor"
+  ],
+  "main": "./dist/extension/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "autosarArxml.openPreview",
+        "title": "AUTOSAR: Open Semantic Preview"
+      },
+      {
+        "command": "autosarArxml.rebuildIndex",
+        "title": "AUTOSAR: Rebuild ARXML Index"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "autosarArxml.editor",
+        "displayName": "AUTOSAR ARXML Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.arxml"
+          }
+        ],
+        "priority": "default"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "npm run build:native:optional && tsc -p .",
+    "build:ts": "tsc -p .",
+    "build:native": "napi build --cargo-cwd native/autosar-data-node --platform --release .",
+    "build:native:optional": "npm run build:native || node -e \"console.warn('autosar-data native addon build skipped; install Rust and run npm run build:native to enable it')\"",
+    "watch": "tsc -w -p ."
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.1"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.4",
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,60 @@
+name: Build Windows Native Addon
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/windows-native-addon.yml"
+      - "native/autosar-data-node/**"
+      - "package.json"
+      - "package-lock.json"
+
+jobs:
+  build-windows:
+    name: Windows ${{ matrix.target }}
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-pc-windows-msvc
+            artifact: index.win32-x64-msvc.node
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build native addon
+        run: npx napi build --cargo-cwd native/autosar-data-node --platform --release --target ${{ matrix.target }} .
+
+      - name: Verify artifact exists
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${{ matrix.artifact }}")) {
+            Get-ChildItem -Recurse -Filter "*.node" | Format-Table FullName
+            throw "Expected artifact ${{ matrix.artifact }} was not produced"
+          }
+
+      - name: Upload Windows addon
+        uses: actions/upload-artifact@v4
+        with:
+          name: autosar-data-node-${{ matrix.target }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
